@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elder Futhark | Runic Oracle ᛟ</title>
+<meta name="description" content="Рунический Оракул — Telegram-бот с рунами Старшего Футарка. Бесплатный Совет Руны и Оракул Да/Нет каждый день, 6 сакральных раскладов, Код Судьбы и талисманы.">
+<meta name="keywords" content="руны, рунический оракул, старший футарк, гадание на рунах, telegram бот, расклад на рунах, код судьбы, талисманы, норны">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Elder Futhark | Runic Oracle ᛟ">
+<meta property="og:description" content="Бесплатный Совет Руны и Оракул Да/Нет каждый день. Сакральные расклады, Код Судьбы и талисманы в Telegram.">
+<meta property="og:url" content="https://runic-oracle.pages.dev/">
+<meta property="og:image" content="https://runic-oracle.pages.dev/assets/avatar.png">
+<meta property="og:site_name" content="Runic Oracle">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="canonical" href="https://runic-oracle.pages.dev/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- Yandex.Metrica: replace 12345678 with your counter id, uncomment to enable -->
+<!-- <script type="text/javascript">
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,
+   k.src=r,a.parentNode.insertBefore(k,a)})
+  (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+  ym(12345678, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true });
+</script> -->
+</head>
+<body>
+
+<!-- ================= ФОН: ДРЕВО И ЛУЧИ ================= -->
+<div class="bg-scene" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="presentation">
+    <defs>
+      <linearGradient id="rayGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e6cb8f" stop-opacity="0.55"/>
+        <stop offset="0.6" stop-color="#c9a45c" stop-opacity="0.12"/>
+        <stop offset="1" stop-color="#c9a45c" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="treeGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#c9a45c" stop-opacity="0.6"/>
+        <stop offset="1" stop-color="#e6cb8f" stop-opacity="0.28"/>
+      </linearGradient>
+    </defs>
+    <!-- Световые лучи -->
+    <g class="rays" fill="url(#rayGrad)">
+      <polygon points="720,0 1050,0 1280,900 900,900"/>
+      <polygon points="720,0 390,0 160,900 540,900"/>
+      <polygon points="720,0 1190,0 1430,900 1100,900"/>
+      <polygon points="720,0 250,0 10,900 340,900"/>
+      <polygon points="735,0 735,0 770,900 700,900"/>
+    </g>
+    <!-- Иггдрасиль: стилизованное древо -->
+    <g class="tree" fill="none" stroke="url(#treeGrad)" stroke-width="1.8" stroke-linecap="round">
+      <!-- корни -->
+      <path d="M720 900 C690 906 662 920 638 932"/>
+      <path d="M720 900 C752 906 782 920 806 932"/>
+      <path d="M720 900 C720 908 720 918 720 930"/>
+      <!-- ствол -->
+      <path d="M720 920 C712 850 716 780 714 700 C710 620 728 570 720 490"/>
+      <!-- ярус 1 -->
+      <path d="M715 790 C660 750 610 715 530 705 C495 700 470 692 440 678"/>
+      <path d="M717 785 C775 745 830 710 900 702 C935 698 960 690 990 676"/>
+      <path d="M530 705 C508 684 498 666 488 648"/>
+      <path d="M530 705 C548 695 562 689 578 683"/>
+      <path d="M900 702 C922 681 932 663 942 645"/>
+      <path d="M900 702 C882 692 868 687 852 681"/>
+      <!-- ярус 2 -->
+      <path d="M715 650 C655 615 600 575 550 520 C520 485 500 455 480 420"/>
+      <path d="M718 645 C780 610 835 570 880 515 C910 482 935 450 955 415"/>
+      <path d="M550 520 C520 495 500 472 486 448"/>
+      <path d="M880 515 C910 490 930 467 944 443"/>
+      <!-- ярус 3 -->
+      <path d="M716 560 C670 525 630 480 595 425"/>
+      <path d="M719 555 C765 520 805 475 840 420"/>
+      <path d="M595 425 C572 395 558 372 548 350"/>
+      <path d="M840 420 C863 390 877 367 887 345"/>
+      <!-- верхушка -->
+      <path d="M720 490 C718 440 722 395 720 350"/>
+      <path d="M720 350 C700 322 690 300 686 278"/>
+      <path d="M720 350 C742 322 752 300 756 278"/>
+      <!-- крона-облако -->
+      <ellipse cx="720" cy="430" rx="330" ry="135" stroke-width="1.1"/>
+      <ellipse cx="575" cy="365" rx="180" ry="100" stroke-width="1.1"/>
+      <ellipse cx="865" cy="365" rx="180" ry="100" stroke-width="1.1"/>
+      <ellipse cx="720" cy="305" rx="150" ry="78" stroke-width="1.1"/>
+      <ellipse cx="660" cy="270" rx="95" ry="52" stroke-width="1"/>
+      <ellipse cx="780" cy="270" rx="95" ry="52" stroke-width="1"/>
+    </g>
+  </svg>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+
+  <nav class="nav container" aria-label="Main">
+    <a class="logo" href="#top"><span class="logo-rune">ᛟ</span><span class="logo-text">Elder Futhark <span class="logo-div">|</span> Runic Oracle</span></a>
+    <div class="nav-links">
+      <a href="#about" data-i18n="nav_about">О боте</a>
+      <a href="#free" data-i18n="nav_free">Бесплатно</a>
+      <a href="#spreads" data-i18n="nav_spreads">Расклады</a>
+      <a href="#wyrd" data-i18n="nav_wyrd">Код Судьбы</a>
+      <a href="#talismans" data-i18n="nav_talismans">Талисманы</a>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="ru" type="button" title="Russian">RU</button>
+        <button class="lang-btn" data-lang="en" type="button" title="English">EN</button>
+        <button class="lang-btn" data-lang="es" type="button" title="Spanish">ES</button>
+        <button class="lang-btn" data-lang="de" type="button" title="German">DE</button>
+        <button class="lang-btn" data-lang="sv" type="button" title="Swedish">SV</button>
+        <button class="lang-btn" data-lang="pt" type="button" title="Portuguese">PT</button>
+        <button class="lang-btn" data-lang="ja" type="button" title="Japanese">日本語</button>
+        <button class="lang-btn" data-lang="zh" type="button" title="Chinese">中文</button>
+      </div>
+      <a class="btn btn-ghost" href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener">
+        ✈️ <span data-i18n="nav_open">Открыть</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="hero-content container">
+    <div class="hero-text">
+      <p class="eyebrow">᚛ <span data-i18n="hero_eyebrow">БОТ В TELEGRAM</span> ᚜</p>
+      <h1><span data-i18n="hero_title1">Рунический</span><br><span class="gold" data-i18n="hero_title2">Оракул</span></h1>
+      <p class="hero-sub" data-i18n="hero_sub">Древние руны Старшего Футарка отвечают на твои вопросы через мудрость Норн. Мгновенно, красиво и бесплатно — каждый день.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener" data-goal="open-bot">
+          ✈️ <span data-i18n="hero_cta">Открыть бота</span>
+        </a>
+        <a class="btn btn-outline" href="#free" data-i18n="hero_cta2">Что получаю бесплатно?</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">24</span><span class="stat-label" data-i18n="stat1">руны Футарка</span></div>
+        <div class="stat"><span class="stat-num">6</span><span class="stat-label" data-i18n="stat2">сакральных раскладов</span></div>
+        <div class="stat"><span class="stat-num">100%</span><span class="stat-label" data-i18n="stat3">бесплатный старт</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="rune-ring">
+        <svg viewBox="0 0 320 320" class="ring-svg" aria-hidden="true">
+          <defs>
+            <path id="ringpath" d="M160,160 m-118,0 a118,118 0 1,1 236,0 a118,118 0 1,1 -236,0"/>
+          </defs>
+          <text class="ring-text">
+            <textPath href="#ringpath">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛋ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ · ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛋ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ · ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛋ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ·</textPath>
+          </text>
+        </svg>
+        <img src="assets/avatar.png" alt="Рунический Оракул" class="hero-avatar">
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= ABOUT ================= -->
+<section class="section" id="about">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="about_eyebrow">О БОТЕ</p>
+      <h2 data-i18n="about_h2">Не машина для гаданий, а живая сила</h2>
+      <p data-i18n="about_p">«Рунический Оракул» — Telegram-бот, который погружает в северную традицию: ты стоишь у источника Урд под сенью Иггдрасиль и задаёшь вопрос рунам. Без клише и «магической воды» — только толкования, советы и сакральные формулы.</p>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">ᛋ</div>
+        <h3 data-i18n="f1_t">Канонические значения</h3>
+        <p data-i18n="f1_d">24 руны Старшего Футарка с аутентичными толкованиями, стихиями и покровителями из скандинавской традиции.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">ᛒ</div>
+        <h3 data-i18n="f2_t">Красивые карточки</h3>
+        <p data-i18n="f2_d">Каждая руна — оформленная карточка. Перевёрнутые руны отображаются физически перевёрнутыми.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">ᛗ</div>
+        <h3 data-i18n="f3_t">8 языков</h3>
+        <p data-i18n="f3_d">Полная русификация, английский, испанский, немецкий, шведский, португальский, японский и китайский.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FREE ================= -->
+<section class="section section-dark" id="free">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="free_eyebrow">БЕСПЛАТНО КАЖДЫЙ ДЕНЬ</p>
+      <h2 data-i18n="free_h2">Ежедневные дары Норн</h2>
+      <p data-i18n="free_sub">Приходи каждое утро — Совет дня и Оракул Да/Нет всегда бесплатны.</p>
+    </div>
+    <div class="free-grid">
+      <div class="free-card">
+        <div class="free-card-head">
+          <span class="free-badge">FREE</span>
+          <span class="free-rune">ᚠ</span>
+        </div>
+        <h3 data-i18n="free1_t">Совет Руны</h3>
+        <p data-i18n="free1_d">Карта дня — один священный совет каждые сутки. Что сегодня важно, на чём сосредоточиться, какую силу проявить.</p>
+        <ul class="free-list">
+          <li data-i18n="free1_l1">1 раз в календарные сутки</li>
+          <li data-i18n="free1_l2">Сброс ровно в полночь (UTC+3)</li>
+          <li data-i18n="free1_l3">Символическая карточка руны</li>
+        </ul>
+      </div>
+      <div class="free-card">
+        <div class="free-card-head">
+          <span class="free-badge">FREE</span>
+          <span class="free-rune">ᛃ</span>
+        </div>
+        <h3 data-i18n="free2_t">Оракул Да / Нет</h3>
+        <p data-i18n="free2_d">Быстрый честный ответ на вопрос. Каноническая оценка: прямые руны — «да», перевёрнутые — «нет», симметричные — по сакральной природе.</p>
+        <ul class="free-list">
+          <li data-i18n="free2_l1">2 вопроса в сутки</li>
+          <li data-i18n="free2_l2">Показывает остаток вопросов</li>
+          <li data-i18n="free2_l3">Полночь UTC+3 — сброс лимита</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPREADS ================= -->
+<section class="section" id="spreads">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="sp_eyebrow">РАСКЛАДЫ ЗА ЗВЁЗДЫ</p>
+      <h2 data-i18n="sp_h2">Сакральные расклады судьбы</h2>
+      <p data-i18n="sp_sub">Глубокие расклады открываются за Telegram Stars — встроенную валюту Telegram. Никаких карт, никаких внешних платежей.</p>
+    </div>
+    <div class="spreads-grid">
+      <div class="spread-card">
+        <div class="spread-top"><span class="spread-rune">ᛟ</span><span class="spread-price">50 ⭐</span></div>
+        <h3 data-i18n="s1_t">Три Норны</h3>
+        <p data-i18n="s1_d">Прошлое, настоящее, будущее — нити судьбы от Урд, Верданди и Скульд.</p>
+      </div>
+      <div class="spread-card">
+        <div class="spread-top"><span class="spread-rune">ᚷ</span><span class="spread-price">100 ⭐</span></div>
+        <h3 data-i18n="s2_t">Узел Любви</h3>
+        <p data-i18n="s2_d">Твои ожидания, чувства партнёра, скрытые вызовы и исход союза.</p>
+      </div>
+      <div class="spread-card">
+        <div class="spread-top"><span class="spread-rune">ᚠ</span><span class="spread-price">100 ⭐</span></div>
+        <h3 data-i18n="s3_t">Золотой Поток</h3>
+        <p data-i18n="s3_d">Финансы и дело: ресурсы, утечки, точка прорыва и результат предприятия.</p>
+      </div>
+      <div class="spread-card">
+        <div class="spread-top"><span class="spread-rune">ᛦ</span><span class="spread-price">150 ⭐</span></div>
+        <h3 data-i18n="s4_t">Скандинавский Крест</h3>
+        <p data-i18n="s4_d">Суть, преграда, основа, совет Богов и итог — глубокий разбор ситуации.</p>
+      </div>
+      <div class="spread-card">
+        <div class="spread-top"><span class="spread-rune">ᛃ</span><span class="spread-price">250 ⭐</span></div>
+        <h3 data-i18n="s5_t">Девять Миров Иггдрасиль</h3>
+        <p data-i18n="s5_d">Грандиозный аудит всех 9 сфер жизни: дух, здоровье, карма, деньги, любовь.</p>
+      </div>
+      <div class="spread-card">
+        <div class="spread-top"><span class="spread-rune">ᛞ</span><span class="spread-price">450 ⭐</span></div>
+        <h3 data-i18n="s6_t">Колесо Года</h3>
+        <p data-i18n="s6_d">Сакральный прогноз на 12 месяцев — помесячный путеводитель по энергиям года.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WYRD ================= -->
+<section class="section section-dark" id="wyrd">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container wyrd-wrap">
+    <div class="wyrd-text">
+      <p class="eyebrow" data-i18n="wy_eyebrow">КОД СУДЬБЫ</p>
+      <h2 data-i18n="wy_h2">Триада Норн по дате рождения</h2>
+      <p data-i18n="wy_p">Твой личный рунический код — как натальная карта:</p>
+      <ul class="wyrd-list">
+        <li><strong data-i18n="wy_l1_t">Руна Истока</strong> — <span data-i18n="wy_l1_d">дар предков и врождённая сила</span></li>
+        <li><strong data-i18n="wy_l2_t">Солнечный чертог</strong> — <span data-i18n="wy_l2_d">руна-покровитель по сезону рождения</span></li>
+        <li><strong data-i18n="wy_l3_t">Руна Вершины</strong> — <span data-i18n="wy_l3_d">духовное предназначение по нумерологии даты</span></li>
+      </ul>
+      <p class="wyrd-note" data-i18n="wy_note">Первый расчёт — 100% бесплатно навсегда. Повторные расчёты (для друзей, партнёров) — 50 ⭐ или 1 бонусный расклад.</p>
+    </div>
+    <div class="wyrd-card">
+      <p class="wyrd-caption" data-i18n="wy_caption">Пример триады · Феху · Соулу · Одал</p>
+      <div class="wyrd-card-runes">
+        <figure class="wyrd-trio"><img src="assets/cards/fehu.jpg" alt="Fehu" loading="lazy"><figcaption>ᚠ</figcaption></figure>
+        <figure class="wyrd-trio"><img src="assets/cards/sowilo.jpg" alt="Sowilo" loading="lazy"><figcaption>ᛋ</figcaption></figure>
+        <figure class="wyrd-trio"><img src="assets/cards/othala.jpg" alt="Othala" loading="lazy"><figcaption>ᛟ</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TALISMANS ================= -->
+<section class="section" id="talismans">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="ta_eyebrow">ТАЛИСМАНЫ</p>
+      <h2 data-i18n="ta_h2">Сакральные рунескрипты</h2>
+      <p data-i18n="ta_sub">Освящённые формулы Старшего Футарка с оговорами (висами) и ритуалами активации. Первый талисман — бесплатно.</p>
+    </div>
+    <div class="talismans-grid">
+      <div class="talisman-card">
+        <div class="t-card-img"><img src="assets/cards/fehu.jpg" alt="Fehu" loading="lazy"></div>
+        <span class="t-emoji">💰</span><h3 data-i18n="t1_t">Золотой Поток</h3><p data-i18n="t1_d">Богатство и процветание</p>
+      </div>
+      <div class="talisman-card">
+        <div class="t-card-img"><img src="assets/cards/algiz.jpg" alt="Algiz" loading="lazy"></div>
+        <span class="t-emoji">🛡</span><h3 data-i18n="t2_t">Щит Валькирии</h3><p data-i18n="t2_d">Защита и несокрушимость</p>
+      </div>
+      <div class="talisman-card">
+        <div class="t-card-img"><img src="assets/cards/gebo.jpg" alt="Gebo" loading="lazy"></div>
+        <span class="t-emoji">❤️</span><h3 data-i18n="t3_t">Узел Любви</h3><p data-i18n="t3_d">Гармония и союз</p>
+      </div>
+      <div class="talisman-card">
+        <div class="t-card-img"><img src="assets/cards/raidho.jpg" alt="Raidho" loading="lazy"></div>
+        <span class="t-emoji">⚡️</span><h3 data-i18n="t4_t">Открытие Дорог</h3><p data-i18n="t4_d">Прорыв и победа</p>
+      </div>
+      <div class="talisman-card">
+        <div class="t-card-img"><img src="assets/cards/uruz.jpg" alt="Uruz" loading="lazy"></div>
+        <span class="t-emoji">🌿</span><h3 data-i18n="t5_t">Древо Жизни</h3><p data-i18n="t5_d">Исцеление и сила</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REFERRAL ================= -->
+<section class="section section-dark">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container referral">
+    <div class="referral-icon">🎁</div>
+    <h2 data-i18n="ref_h2">Пригласи друга — получи расклад в дар</h2>
+    <p><span data-i18n="ref_p">За каждого друга, который запустит бота по твоей ссылке, ты получаешь</span> <strong data-i18n="ref_p2">+1 бесплатный полный расклад</strong>. <span data-i18n="ref_p3">Ссылка — внутри бота.</span></p>
+    <a class="btn btn-primary" href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener" data-goal="open-bot">✈️ <span data-i18n="hero_cta">Открыть бота</span></a>
+  </div>
+</section>
+
+<!-- ================= BOOK ================= -->
+<section class="section" id="book">
+  <div class="orn-divider" aria-hidden="true"><span>ᛟ</span></div>
+  <div class="container book">
+    <p class="eyebrow" data-i18n="bk_eyebrow">КНИГА РУН</p>
+    <h2 data-i18n="bk_h2">Энциклопедия 24 рун</h2>
+    <p data-i18n="bk_p">Интерактивная книга с пагинацией: символ, имя, стихия, покровитель, сакральный смысл, наказ Эриля и значение перевёрнутого положения. Всё внутри бота.</p>
+    <div class="book-grid" id="bookGrid"></div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final-cta">
+  <div class="container">
+    <h2 data-i18n="cta_h2">Спроси руны прямо сейчас</h2>
+    <p data-i18n="cta_p">Бот уже ждёт тебя у источника Урд. Первый совет — бесплатно, уже сегодня.</p>
+    <a class="btn btn-primary btn-lg" href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener" data-goal="open-bot">✈️ <span data-i18n="cta_btn">Открыть @my_runic_oracle_bot</span></a>
+    <p class="cta-note" data-i18n="cta_note">Работает в Telegram на всех устройствах. Оплата раскладов — только Telegram Stars.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo"><span class="logo-rune">ᛟ</span><span class="logo-text">Elder Futhark <span class="logo-div">|</span> Runic Oracle</span></div>
+    <p data-i18n="footer_tag">Рунический Оракул — руны Старшего Футарка в Telegram.</p>
+    <div class="footer-links">
+      <a href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener">Telegram</a>
+      <a href="#top" data-i18n="footer_top">Наверх</a>
+    </div>
+  </div>
+  <div class="footer-bottom container">© <span id="year"></span> <span data-i18n="footer_copy">Рунический Оракул. Сделано с уважением к северной традиции.</span></div>
+</footer>
+
+<!-- Тултип рун (книга рун) -->
+<div id="runeTip" role="tooltip"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
