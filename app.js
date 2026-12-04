@@ -879,3 +879,26 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   requestAnimationFrame(frame);
 })();
+
+/* ============================================================
+   Сайт-аналитика: анонимные события → сервер бота (/track)
+   ============================================================ */
+(function () {
+  const EP = 'https://runic-oracle-bot.onrender.com/track';
+  function track(action) {
+    try {
+      if (!navigator.onLine) return;
+      fetch(EP, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: action, lang: (localStorage.getItem('ro-lang') || 'ru') }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  track('page_view');
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="t.me"]');
+    if (a) track('open_bot');
+  });
+})();
