@@ -729,3 +729,159 @@ document.addEventListener("DOMContentLoaded", () => {
     io.observe(el);
   });
 });
+
+/* ============================================================
+   FX: летающие руны + золотые блики (лёгкий 2D-canvas)
+   ============================================================ */
+(function () {
+  const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛋᛏᛒᛖᛗᛚᛜᛞᛟ';
+  const cv = document.getElementById('fxCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, parts = [], sparks = [];
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  function mkPart(fromBottom) {
+    return {
+      ch: RUNES[(Math.random() * 24) | 0],
+      x: Math.random() * W,
+      y: fromBottom ? H + 30 : Math.random() * H,
+      vy: -(0.12 + Math.random() * 0.35),
+      vx: (Math.random() - 0.5) * 0.12,
+      r: 14 + Math.random() * 22,
+      rot: (Math.random() - 0.5) * 0.4,
+      vr: (Math.random() - 0.5) * 0.004,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.10 + Math.random() * 0.20
+    };
+  }
+  const N = Math.min(26, Math.max(14, Math.floor(W / 55)));
+  for (let i = 0; i < N; i++) parts.push(mkPart(true));
+
+  function mkSpark() {
+    return { x: Math.random() * W, y: Math.random() * H, t: 0, life: 40 + Math.random() * 50, r: 1 + Math.random() * 2.2 };
+  }
+  for (let i = 0; i < 16; i++) sparks.push(mkSpark());
+
+  let last = performance.now();
+  function frame(t) {
+    if (reduce) return;
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    ctx.clearRect(0, 0, W, H);
+
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.y < -60) Object.assign(p, mkPart(false));
+      if (p.x < -40) p.x = W + 40; else if (p.x > W + 40) p.x = -40;
+      const tw = 0.75 + 0.25 * Math.sin(t * 0.001 + p.ph);
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.shadowColor = 'rgba(230,203,143,' + (0.5 * p.a) + ')';
+      ctx.shadowBlur = 18 * (1 + p.a * 2);
+      ctx.globalAlpha = p.a * tw;
+      ctx.fillStyle = '#e6cb8f';
+      ctx.font = p.r + 'px "Segoe UI Historic","Noto Sans Runic",serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(p.ch, 0, 0);
+      ctx.restore();
+    }
+
+    for (const s of sparks) {
+      s.t++;
+      const k = s.t / s.life;
+      if (k >= 1) { Object.assign(s, mkSpark()); continue; }
+      const rr = s.r * (1 - k * 0.6);
+      ctx.save();
+      ctx.globalAlpha = (1 - k) * 0.9;
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rr * 4);
+      g.addColorStop(0, 'rgba(255,224,160,0.9)');
+      g.addColorStop(0.4, 'rgba(230,203,143,0.35)');
+      g.addColorStop(1, 'rgba(230,203,143,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(s.x, s.y, rr * 4, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ============================================================
+   Фоновый звук: море и ветер (почти неслышно, синтез Web Audio)
+   ============================================================ */
+(function () {
+  let ac = null, master = null, on = false;
+
+  const btn = document.createElement('button');
+  btn.id = 'ambBtn'; btn.className = 'amb-btn'; btn.type = 'button'; btn.textContent = '🔊';
+  btn.title = 'Фоновый звук: море и ветер (тихо)';
+  document.body.appendChild(btn);
+
+  function noiseBuf(ctx, seconds) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let lastVal = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      lastVal = (lastVal + 0.02 * white) / 1.02;
+      data[i] = lastVal * 3.5;
+    }
+    return buf;
+  }
+
+  function init() {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+
+    const wind = ac.createBufferSource(); wind.buffer = noiseBuf(ac, 4); wind.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+    const wg = ac.createGain(); wg.gain.value = 0.35;
+    wind.connect(lp).connect(wg).connect(master); wind.start();
+
+    const sea = ac.createBufferSource(); sea.buffer = noiseBuf(ac, 8); sea.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 180; bp.Q.value = 0.7;
+    const sg = ac.createGain(); sg.gain.value = 0.32;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.10; lfo.type = 'sine';
+    const lg = ac.createGain(); lg.gain.value = 0.16;
+    lfo.connect(lg).connect(sg.gain); lfo.start();
+    sea.connect(bp).connect(sg).connect(master); sea.start();
+  }
+
+  function setOn(v) {
+    on = v;
+    if (!ac) return;
+    const now = ac.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(v ? 0.045 : 0, now, v ? 1.5 : 0.3);
+    btn.textContent = v ? '🔇' : '🔊';
+    btn.classList.toggle('on', v);
+  }
+
+  btn.addEventListener('click', () => {
+    if (!ac) init();
+    ac.resume();
+    setOn(!on);
+  });
+
+  // тихий фон включается сам после первого взаимодействия с страницей
+  const starter = () => {
+    if (!ac) { init(); ac.resume(); setOn(true); }
+    removeEventListener('pointerdown', starter);
+    removeEventListener('keydown', starter);
+  };
+  addEventListener('pointerdown', starter);
+  addEventListener('keydown', starter);
+})();
