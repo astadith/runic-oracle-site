@@ -722,19 +722,35 @@ function renderBook() {
 
     const desc = (RUNE_DESC[currentLang] || RUNE_DESC.en)[r.id] || RUNE_DESC.en[r.id];
     const name = runeName(r.id, currentLang);
-    fig.addEventListener("mouseenter", () => showRuneTip(fig, r.sym, name, desc));
-    fig.addEventListener("mouseleave", hideRuneTip);
-    fig.addEventListener("focus", () => showRuneTip(fig, r.sym, name, desc));
-    fig.addEventListener("blur", hideRuneTip);
+    const isTouch = window.matchMedia("(hover: none)").matches;
+    if (isTouch) {
+      fig.addEventListener("click", (e) => {
+        e.preventDefault();
+        const tip = document.getElementById("runeTip");
+        const alreadyOpen = tip && tip.classList.contains("show") && tip.dataset.for === r.id;
+        if (alreadyOpen) {
+          hideRuneTip();
+        } else {
+          showRuneTip(fig, r.sym, name, desc, r.id);
+        }
+      });
+      fig.addEventListener("touchstart", () => {}, { passive: true });
+    } else {
+      fig.addEventListener("mouseenter", () => showRuneTip(fig, r.sym, name, desc));
+      fig.addEventListener("mouseleave", hideRuneTip);
+      fig.addEventListener("focus", () => showRuneTip(fig, r.sym, name, desc));
+      fig.addEventListener("blur", hideRuneTip);
+    }
 
     grid.appendChild(fig);
   });
 }
 
-function showRuneTip(anchor, sym, name, desc) {
+function showRuneTip(anchor, sym, name, desc, id) {
   const tip = document.getElementById("runeTip");
   if (!tip || !desc) return;
   tip.innerHTML = '<span class="tip-name"><span class="tip-sym">' + sym + '</span>' + name + '</span>' + desc;
+  if (id) tip.dataset.for = id;
   tip.classList.add("show");
   const r = anchor.getBoundingClientRect();
   const tw = tip.offsetWidth;
@@ -749,8 +765,12 @@ function showRuneTip(anchor, sym, name, desc) {
 
 function hideRuneTip() {
   const tip = document.getElementById("runeTip");
-  if (tip) tip.classList.remove("show");
+  if (tip) { tip.classList.remove("show"); delete tip.dataset.for; }
 }
+
+document.addEventListener("scroll", () => {
+  if (window.matchMedia("(hover: none)").matches) hideRuneTip();
+}, { passive: true });
 
 /* ---------------- события ---------------- */
 document.querySelectorAll(".lang-btn").forEach(btn => {
