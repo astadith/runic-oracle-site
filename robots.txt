@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rune-oracle.web.app/sitemap.xml
