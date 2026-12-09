@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book of Runes — Elder Futhark | Runic Oracle ᛟ</title>
+  <meta name="description" content="Complete Elder Futhark book for beginners: archaeology, Northern tradition primary sources, Wyrd philosophy, and all 24 runes." />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    #readProgress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--grad); z-index: 100; transition: width 0.1s linear;
+    }
+    .book-layout {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 260px 1fr; gap: 2.2rem;
+      padding: 1rem 0 5rem; align-items: start;
+    }
+    .book-toc {
+      position: sticky; top: 1.5rem;
+      background: var(--card); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 12px;
+      padding: 1.3rem; max-height: calc(100vh - 3rem); overflow-y: auto;
+    }
+    .book-toc h3 {
+      font-family: var(--serif); font-size: .82rem; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--gold2); margin-bottom: .9rem;
+    }
+    .book-toc nav a {
+      display: block; color: var(--dim); font-size: .86rem; padding: .26rem 0;
+      transition: color .16s var(--ease-out);
+    }
+    .book-toc nav a:hover { color: var(--gold2); }
+    .book-toc .toc-sub { padding-left: .85rem; font-size: .8rem; }
+    .book-toc .btn-print { margin-top: 1rem; width: 100%; font-size: .82rem; padding: .6rem .9rem; }
+
+    .book-article {
+      background: var(--card); backdrop-filter: blur(10px);
+      border: 1px solid var(--line); border-radius: 14px;
+      padding: 2.6rem 3rem; box-shadow: var(--shadow);
+    }
+    .book-cover { border-bottom: 1px solid var(--line); padding-bottom: 2rem; margin-bottom: 2.2rem; }
+    .book-cover h1 { font-size: clamp(2rem, 4.4vw, 3rem); margin-bottom: 1rem; }
+    .book-lead { font-size: 1.06rem; color: var(--dim); max-width: 64ch; }
+    .book-article h2 {
+      font-size: clamp(1.45rem, 2.8vw, 2rem); margin: 2.8rem 0 1rem;
+      padding-top: 1.4rem; border-top: 1px solid var(--line); color: var(--ink);
+    }
+    .book-article h3.sub {
+      font-family: var(--serif); font-size: 1.12rem; margin: 1.8rem 0 .7rem; color: var(--gold2);
+    }
+    .book-article p { margin-bottom: 1rem; color: #d8d0c5; }
+    .book-article ul, .book-article ol { margin: .6rem 0 1.2rem 1.4rem; color: #d8d0c5; }
+    .book-article li { margin-bottom: .45rem; }
+    .book-article strong { color: var(--ink); }
+
+    blockquote.edda {
+      background: rgba(255, 140, 46, .06); border-left: 3px solid var(--gold);
+      padding: 1rem 1.3rem; border-radius: 0 8px 8px 0; margin: 1.3rem 0;
+      font-family: var(--serif); font-size: 1.08rem; color: var(--ink);
+    }
+    blockquote.edda cite {
+      display: block; margin-top: .5rem; font-family: var(--sans); font-style: normal;
+      font-size: .8rem; color: var(--dim);
+    }
+    .figure-box {
+      background: rgba(12, 10, 9, .7); border: 1px solid var(--line);
+      border-radius: 10px; padding: 1.2rem; margin: 1.5rem 0; text-align: center;
+    }
+    .figure-box svg { max-width: 100%; height: auto; }
+    .caption { margin-top: .6rem; font-size: .82rem; color: var(--dim); }
+    .callout {
+      background: rgba(255, 140, 46, .08); border-left: 3px solid var(--gold);
+      padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; margin: 1.3rem 0;
+      font-size: .95rem; color: #e6ddd1;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.1rem 0 1.6rem; }
+    .info-card {
+      background: rgba(255, 255, 255, .025); border: 1px solid var(--line);
+      border-radius: 10px; padding: 1rem 1.15rem; font-size: .92rem; color: #d0c7bc;
+    }
+    .info-card strong { display: block; color: var(--gold2); margin-bottom: .35rem; font-size: .96rem; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--line); padding: .9rem 0;
+    }
+    .faq-item strong { display: block; color: var(--gold2); margin-bottom: .3rem; font-size: .98rem; }
+    .faq-item p { margin: 0; font-size: .93rem; }
+
+    .rune-jump-grid { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.2rem 0 1.8rem; }
+    .rune-jump-pill {
+      display: inline-flex; align-items: center; gap: .35rem; padding: .32rem .65rem;
+      font-size: .8rem; border-radius: 6px; background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--line); color: var(--ink);
+      transition: border-color .16s var(--ease-out), background .16s var(--ease-out), transform .14s var(--ease-out);
+    }
+    .rune-jump-pill:hover {
+      border-color: var(--gold); background: rgba(255, 140, 46, .12);
+      color: var(--gold2); transform: translateY(-1px);
+    }
+    .aett-banner {
+      background: linear-gradient(135deg, rgba(255, 140, 46, .14), rgba(20, 15, 10, .8));
+      border: 1px solid var(--line-strong); padding: 1rem 1.3rem; border-radius: 10px; margin: 2.2rem 0 1.2rem;
+    }
+    .aett-banner small {
+      display: block; text-transform: uppercase; letter-spacing: .16em; color: var(--gold2);
+      font-size: .7rem; margin-bottom: .25rem;
+    }
+    .aett-banner strong { font-family: var(--serif); font-size: 1.25rem; color: var(--ink); }
+    .rune-entry {
+      display: grid; grid-template-columns: 146px 1fr; gap: 1.6rem; padding: 1.8rem 0;
+      border-bottom: 1px solid var(--line); break-inside: avoid; page-break-inside: avoid;
+    }
+    .rune-art { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+    .rune-card-img {
+      width: 142px; height: 208px; object-fit: cover; border-radius: 10px;
+      border: 1.5px solid var(--line-strong); box-shadow: 0 10px 24px rgba(0, 0, 0, .55); background: #0d0b09;
+    }
+    .rune-num { font-size: .72rem; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+    .rune-head { display: flex; align-items: baseline; gap: .65rem; flex-wrap: wrap; margin-bottom: .55rem; }
+    .rune-head h4 { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); }
+    .rune-sound {
+      font-family: monospace; font-size: .8rem; padding: 2px 7px; border-radius: 4px;
+      background: rgba(255, 140, 46, .14); color: var(--gold2);
+    }
+    .rune-meaning-tag { font-size: .86rem; color: var(--gold2); font-weight: 600; }
+    .rune-poem {
+      font-size: .88rem; color: #bdb3a4; font-style: italic;
+      border-left: 2px solid var(--line-strong); padding-left: .75rem; margin: .6rem 0 .85rem;
+    }
+    .rune-spheres { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: .75rem 0; font-size: .88rem; }
+    .sphere-box {
+      background: rgba(255, 255, 255, .025); border: 1px solid var(--line);
+      border-radius: 8px; padding: .65rem .8rem; color: #d0c7bc;
+    }
+    .sphere-box b {
+      color: var(--gold2); display: block; font-size: .72rem;
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: .2rem;
+    }
+    .rune-action {
+      margin-top: .65rem; font-size: .9rem; background: rgba(255, 140, 46, .09);
+      border: 1px solid rgba(255, 140, 46, .22); padding: .65rem .85rem; border-radius: 8px; color: var(--ink);
+    }
+    .rune-shadow {
+      margin-top: .5rem; font-size: .86rem; color: var(--dim);
+      background: rgba(255, 255, 255, .02); padding: .6rem .85rem; border-radius: 8px;
+    }
+    .cheat-table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+    table.cheat-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    table.cheat-table th, table.cheat-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); text-align: left; }
+    table.cheat-table th {
+      color: var(--gold2); font-family: var(--serif); font-size: .8rem;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    @media (max-width: 960px) {
+      .book-layout { grid-template-columns: 1fr; }
+      .book-toc { position: static; max-height: none; }
+      .book-article { padding: 1.6rem 1.3rem; }
+      .grid-2, .rune-spheres { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .rune-entry { grid-template-columns: 1fr; }
+      .rune-art { flex-direction: row; gap: 1rem; }
+      .rune-card-img { width: 96px; height: 140px; }
+    }
+    @media print {
+      @page { margin: 14mm; }
+      body { background: #fff !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .bg-scene, #fxCanvas, .nav, .book-toc, .footer, #readProgress { display: none !important; }
+      .book-layout { display: block; padding: 0; }
+      .book-article { background: #fff; border: none; box-shadow: none; padding: 0; color: #111; }
+      .book-article p, .book-article li, .sphere-box, .info-card, .faq-item p { color: #222 !important; }
+      .book-article h1, .book-article h2, .book-article h4, .rune-action { color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+<div id="readProgress" aria-hidden="true"></div>
+
+<div class="bg-scene" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="presentation">
+    <defs>
+      <linearGradient id="rayGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e6cb8f" stop-opacity="0.55"/>
+        <stop offset="0.6" stop-color="#c9a45c" stop-opacity="0.12"/>
+        <stop offset="1" stop-color="#c9a45c" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="treeGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#c9a45c" stop-opacity="0.6"/>
+        <stop offset="1" stop-color="#e6cb8f" stop-opacity="0.28"/>
+      </linearGradient>
+    </defs>
+    <g class="rays" fill="url(#rayGrad)">
+      <polygon points="720,0 1050,0 1280,900 900,900"/>
+      <polygon points="720,0 390,0 160,900 540,900"/>
+    </g>
+    <g class="tree" fill="none" stroke="url(#treeGrad)" stroke-width="1.8" stroke-linecap="round">
+      <path d="M720 920 C712 850 716 780 714 700 C710 620 728 570 720 490"/>
+      <path d="M715 790 C660 750 610 715 530 705 C495 700 470 692 440 678"/>
+      <path d="M717 785 C775 745 830 710 900 702 C935 698 960 690 990 676"/>
+      <ellipse cx="720" cy="430" rx="330" ry="135" stroke-width="1.1"/>
+    </g>
+  </svg>
+</div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<header class="hero" style="padding-bottom:1.5rem;">
+  <nav class="nav container" aria-label="Main">
+    <a class="logo" href="index.html"><span class="logo-rune">ᛟ</span><span class="logo-text">Elder Futhark <span class="logo-div">|</span> Runic Oracle</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" data-bk="nav_home">Home</a>
+      <a href="index.html#oracle-demo" data-bk="nav_try">Daily Rune</a>
+      <a href="index.html#spreads" data-bk="nav_spreads">Spreads</a>
+      <a href="index.html#wyrd" data-bk="nav_wyrd">Wyrd Code</a>
+      <a href="book.html" data-bk="nav_book" style="color:var(--gold2);font-weight:600;">Rune Book</a>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-dropdown" id="langDropdown">
+        <button class="lang-trigger" id="langTrigger" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="langCurrent">EN</span>
+          <svg class="ui-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="lang-menu" id="langMenu" role="menu" aria-label="Language">
+          <button class="lang-btn" data-lang="en" type="button" role="menuitem">EN — English</button>
+          <button class="lang-btn" data-lang="ru" type="button" role="menuitem">RU — Русский</button>
+          <button class="lang-btn" data-lang="es" type="button" role="menuitem">ES — Español</button>
+          <button class="lang-btn" data-lang="de" type="button" role="menuitem">DE — Deutsch</button>
+          <button class="lang-btn" data-lang="sv" type="button" role="menuitem">SV — Svenska</button>
+          <button class="lang-btn" data-lang="pt" type="button" role="menuitem">PT — Português</button>
+          <button class="lang-btn" data-lang="ja" type="button" role="menuitem">日本語 — Japanese</button>
+          <button class="lang-btn" data-lang="zh" type="button" role="menuitem">中文 — Chinese</button>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-nav-cta" href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener">
+        <svg class="tg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        <span data-bk="nav_open">Open Bot</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<div class="container book-layout">
+  <aside class="book-toc">
+    <h3 data-bk="toc_title">Table of Contents</h3>
+    <nav>
+      <a href="#intro" data-bk="toc_intro">Preface: No Fog</a>
+      <a href="#history" data-bk="toc_hist">Ch. 1. Real History</a>
+      <a href="#facts" class="toc-sub" data-bk="toc_facts">Bergen, Hagia Sophia &amp; Tacitus</a>
+      <a href="#myths" class="toc-sub" data-bk="toc_myths">Blank Rune &amp; Modern Myths</a>
+      <a href="#aetts" class="toc-sub" data-bk="toc_aetts">Three Aetts</a>
+      <a href="#how-it-works" data-bk="toc_how">Ch. 2. How It Works</a>
+      <a href="#edda" class="toc-sub" data-bk="toc_edda">Poetic Edda &amp; Rune Poems</a>
+      <a href="#tradition" class="toc-sub" data-bk="toc_trad">Ørlög, Wyrd &amp; Norns</a>
+      <a href="#symmetry" class="toc-sub" data-bk="toc_sym">Upright, Reversed &amp; Symmetric</a>
+      <a href="#runes" data-bk="toc_runes">Ch. 3. All 24 Runes</a>
+      <a href="#aett1" class="toc-sub" data-bk="toc_a1">1st Aett</a>
+      <a href="#aett2" class="toc-sub" data-bk="toc_a2">2nd Aett</a>
+      <a href="#aett3" class="toc-sub" data-bk="toc_a3">3rd Aett</a>
+      <a href="#practice" data-bk="toc_prac">Ch. 4. Live Spread Cases</a>
+      <a href="#boundaries" data-bk="toc_bounds">Ch. 5. Limits of the Method</a>
+      <a href="#faq" data-bk="toc_faq">Ch. 6. Beginner FAQ</a>
+      <a href="#cheatsheet" data-bk="toc_cheat">Ch. 7. 24-Rune Cheat Sheet</a>
+      <a href="#glossary" data-bk="toc_gloss">Ch. 8. Glossary &amp; Sources</a>
+    </nav>
+    <button class="btn btn-outline btn-print" data-bk="btn_print" onclick="window.print()">Save as PDF / Print</button>
+  </aside>
+
+  <main class="book-article">
+    <header class="book-cover" id="intro">
+      <p class="eyebrow" data-bk="eyebrow">᚛ PRACTICAL GUIDE FOR BEGINNERS ᚜</p>
+      <h1><span data-bk="h1_1">Elder Futhark:</span><br><span class="gold" data-bk="h1_2">History, Mechanics &amp; Living Language of 24 Runes</span></h1>
+      <p class="book-lead" data-bk="lead"></p>
+    </header>
+
+    <section>
+      <p data-bk="intro_p1"></p>
+      <p data-bk="intro_p2"></p>
+    </section>
+
+    <section id="history">
+      <h2 data-bk="h_hist"></h2>
+      <p data-bk-html="hist_p1"></p>
+      <p data-bk-html="hist_p2"></p>
+
+      <h3 class="sub" id="facts" data-bk="h_facts"></h3>
+      <ul id="factsList"></ul>
+
+      <div class="figure-box">
+        <svg width="640" height="145" viewBox="0 0 640 145" aria-label="Kylver Stone diagram">
+          <path d="M40 128 L75 28 Q120 12 320 16 Q540 20 592 38 L608 128 Z" fill="#2b241c" stroke="#c9a45c" stroke-width="1.5"/>
+          <text x="108" y="80" font-family="serif" font-size="22" fill="#ffb066" letter-spacing="3">ᚠᚢᚦᚨᚱᚲᚷᚹ ᚺᚾᛁᛃᛇᛈᛉᛋ ᛏᛒᛖᛗᛚᛜᛞᛟ</text>
+          <text id="kylverSvgText" x="108" y="106" font-family="sans-serif" font-size="11" fill="#9a8f82"></text>
+        </svg>
+        <div class="caption" data-bk="kylver_cap"></div>
+      </div>
+
+      <h3 class="sub" id="myths" data-bk="h_myths"></h3>
+      <div class="grid-2">
+        <div class="info-card"><strong data-bk="myth1_t"></strong><span data-bk-html="myth1_d"></span></div>
+        <div class="info-card"><strong data-bk="myth2_t"></strong><span data-bk-html="myth2_d"></span></div>
+      </div>
+
+      <h3 class="sub" id="aetts" data-bk="h_aetts"></h3>
+      <p data-bk-html="aetts_p"></p>
+      <div class="figure-box">
+        <svg width="660" height="145" viewBox="0 0 660 145" aria-label="Three Aetts">
+          <rect x="10" y="12" width="200" height="120" rx="10" fill="#18130e" stroke="#c9a45c" stroke-opacity="0.4"/>
+          <text x="26" y="38" font-size="11" fill="#ff8c2e" font-family="sans-serif">1. FREYR</text>
+          <text x="26" y="65" font-size="19" fill="#f2ece4" font-family="serif" letter-spacing="2">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ</text>
+          <text x="26" y="96" font-size="12" fill="#9a8f82" font-family="sans-serif">Resources · Body · Craft</text>
+
+          <rect x="230" y="12" width="200" height="120" rx="10" fill="#18130e" stroke="#c9a45c" stroke-opacity="0.4"/>
+          <text x="246" y="38" font-size="11" fill="#ff8c2e" font-family="sans-serif">2. HEIMDALL</text>
+          <text x="246" y="65" font-size="19" fill="#f2ece4" font-family="serif" letter-spacing="2">ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛋ</text>
+          <text x="246" y="96" font-size="12" fill="#9a8f82" font-family="sans-serif">Trials · Stillness · Shield</text>
+
+          <rect x="450" y="12" width="200" height="120" rx="10" fill="#18130e" stroke="#c9a45c" stroke-opacity="0.4"/>
+          <text x="466" y="38" font-size="11" fill="#ff8c2e" font-family="sans-serif">3. TYR</text>
+          <text x="466" y="65" font-size="19" fill="#f2ece4" font-family="serif" letter-spacing="2">ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ</text>
+          <text x="466" y="96" font-size="12" fill="#9a8f82" font-family="sans-serif">Choice · Society · Legacy</text>
+        </svg>
+        <div class="caption" data-bk="aett_cap"></div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <h2 data-bk="h_how"></h2>
+      <h3 class="sub" id="edda" data-bk="h_edda"></h3>
+      <p data-bk-html="edda_p"></p>
+      <blockquote class="edda">
+        <span data-bk-html="edda_quote"></span>
+        <cite data-bk="edda_cite"></cite>
+      </blockquote>
+      <ol id="eddaSteps"></ol>
+
+      <h3 class="sub" id="tradition" data-bk="h_trad"></h3>
+      <p data-bk-html="trad_p"></p>
+      <div class="callout" data-bk-html="trad_call"></div>
+
+      <h3 class="sub" id="symmetry" data-bk="h_sym"></h3>
+      <p data-bk-html="sym_p"></p>
+      <div class="grid-2">
+        <div class="info-card"><strong data-bk="sym_c1_t"></strong><span data-bk-html="sym_c1_d"></span></div>
+        <div class="info-card"><strong data-bk="sym_c2_t"></strong><span data-bk-html="sym_c2_d"></span></div>
+      </div>
+    </section>
+
+    <section id="runes">
+      <h2 data-bk="h_runes"></h2>
+      <p data-bk="runes_sub"></p>
+      <div class="rune-jump-grid" id="runeJumpGrid"></div>
+
+      <div class="aett-banner" id="aett1"><small data-bk="a1_s"></small><strong data-bk="a1_t"></strong></div>
+      <div id="aett1-list"></div>
+
+      <div class="aett-banner" id="aett2"><small data-bk="a2_s"></small><strong data-bk="a2_t"></strong></div>
+      <div id="aett2-list"></div>
+
+      <div class="aett-banner" id="aett3"><small data-bk="a3_s"></small><strong data-bk="a3_t"></strong></div>
+      <div id="aett3-list"></div>
+    </section>
+
+    <section id="practice">
+      <h2 data-bk="h_prac"></h2>
+      <p data-bk="prac_p"></p>
+      <div class="info-card" style="margin:1rem 0 1.2rem;">
+        <strong data-bk="case1_t"></strong>
+        <p style="margin-bottom:.45rem;" data-bk-html="case1_1"></p>
+        <p style="margin-bottom:.45rem;" data-bk-html="case1_2"></p>
+        <p style="margin-bottom:.45rem;" data-bk-html="case1_3"></p>
+        <p style="margin-bottom:0;color:var(--gold2);" data-bk-html="case1_sum"></p>
+      </div>
+      <div class="info-card" style="margin:0 0 1.3rem;">
+        <strong data-bk="case2_t"></strong>
+        <p style="margin-bottom:.45rem;" data-bk-html="case2_1"></p>
+        <p style="margin-bottom:.45rem;" data-bk-html="case2_2"></p>
+        <p style="margin-bottom:0;" data-bk-html="case2_3"></p>
+      </div>
+      <p data-bk-html="formulas_p"></p>
+    </section>
+
+    <section id="boundaries">
+      <h2 data-bk="h_bounds"></h2>
+      <ul id="boundsList"></ul>
+    </section>
+
+    <section id="faq">
+      <h2 data-bk="h_faq"></h2>
+      <div id="faqList"></div>
+    </section>
+
+    <section id="cheatsheet">
+      <h2 data-bk="h_cheat"></h2>
+      <div class="cheat-table-wrap">
+        <table class="cheat-table" id="cheatTable">
+          <thead>
+            <tr>
+              <th data-bk="th_sign"></th><th data-bk="th_name"></th><th data-bk="th_sound"></th>
+              <th data-bk="th_core"></th><th data-bk="th_act"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="glossary">
+      <h2 data-bk="h_gloss"></h2>
+      <div class="grid-2" id="glossaryGrid"></div>
+      <div class="callout" style="margin-top:1.5rem;">
+        <strong data-bk="concl_t" style="display:block;color:var(--gold2);margin-bottom:.35rem;"></strong>
+        <span data-bk="concl_p"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo"><span class="logo-rune">ᛟ</span><span class="logo-text">Elder Futhark <span class="logo-div">|</span> Runic Oracle</span></div>
+    <p data-bk="footer_tag"></p>
+    <div class="footer-links">
+      <a href="index.html" data-bk="footer_home"></a>
+      <a href="https://t.me/my_runic_oracle_bot" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script src="book-i18n.js"></script>
+<script>
+const RUNES_RU = {
+  fehu: { sound:"[f]", meaning:"Скот · Оборотное богатство", history:"Для скандинава капиталом было стадо: оно живёт только в движении — иначе погибнет.", poem:"Англосаксонская поэма: «Богатство — утешение для всякого, кто умеет щедро делиться».", work:"Деньги, заказы, контракты, отдача от вложений.", rel:"Щедрость и тёплый обмен вниманием.", action:"Запустите ресурс в оборот: начните дело или вложите время в навык.", shadow:"Перевёрнутая / тень: утечка денег, страх тратить на нужное, застой." },
+  uruz: { sound:"[u]", meaning:"Тур · Сырая мощь", history:"Европейский тур — гигантский дикий бык. Охота на него была проверкой зрелости.", poem:"Норвежская поэма: «Тур свиреп и ходит по сугробам».", work:"Рывок в застоявшемся деле, смелый запуск с нуля.", rel:"Сильное притяжение и прямота.", action:"Сделайте самый тяжёлый первый шаг; поддержите тело сном.", shadow:"Перевёрнутая / тень: выгорание, давление без расчёта." },
+  thurisaz: { sound:"[θ]", meaning:"Шип · Порог", history:"Шип терновника защищает плод; в мифах — сила молота Тора и граница.", poem:"Англосаксонская поэма: «Шип остр для каждого, кто схватит его без расчёта».", work:"Жёсткие переговоры, защита границ, отсечение лишнего.", rel:"Проверка границ; не рубите с плеча.", action:"Возьмите паузу и примите одно чёткое решение.", shadow:"Перевёрнутая / тень: вспыльчивость, конфликт из гордости." },
+  ansuz: { sound:"[a]", meaning:"Уста · Слово и договор", history:"Связана с родом Асов и устной передачей законов.", poem:"Англосаксонская поэма: «Уста — источник всякой речи и опора мудрости».", work:"Переговоры, обучение, важный звонок или совет.", rel:"Искренний разговор, снимающий недопонимание.", action:"Говорите прямо и фиксируйте договорённости.", shadow:"Перевёрнутая / тень: недомолвки, манипуляция словами." },
+  raidho: { sound:"[r]", meaning:"Колесо · Путь и ритм", history:"Верховая езда и дорога: успех похода зависел от порядка в обозе.", poem:"Норвежская поэма: «Дорога — самое трудное для коня».", work:"Командировки, логистика, чёткий график.", rel:"Движение в одном направлении.", action:"Разбейте большую цель на шаги по дням.", shadow:"Перевёрнутая / тень: срыв сроков, суета без маршрута." },
+  kenaz: { sound:"[k]", meaning:"Факел · Лучина мастера", history:"Рукотворный огонь в кузнице (в Скандинавии позже — Kaun, «язва», но исходно — факел).", poem:"Англосаксонская поэма (Cen): «Факел известен всякому бледным и ясным пламенем».", work:"Озарение, рост мастерства, дизайн, разработка.", rel:"Тёплое притяжение и ясность намерений.", action:"Включите «свет» в деталях там, где действовали наугад.", shadow:"Перевёрнутая / тень: потеря вдохновения, выгорание." },
+  gebo: { sound:"[g]", meaning:"Дар · Равноценный обмен", history:"Дар на Севере создавал взаимный союз без письменного контракта.", poem:"Англосаксонская поэма: «Дар приносит честь умеющему принимать и отдавать».", work:"Партнёрство 50/50, справедливая оплата.", rel:"Любовь на равных без роли «спасателя».", action:"Ищите формат win-win, не работайте в одни ворота.", shadow:"Симметричная руна (не переворачивается) · Тень: перекос в обмене." },
+  wunjo: { sound:"[w]", meaning:"Радость · Согласие", history:"Родовое знамя и спокойное довольство после честного труда.", poem:"Англосаксонская поэма: «Радость — у живущего в достатке дома».", work:"Удачное завершение проекта, хорошая команда.", rel:"Лёгкость, доверие, отсутствие напряжения.", action:"Отпразднуйте результат и не обесценивайте успех.", shadow:"Перевёрнутая / тень: натянутая улыбка при усталости." },
+  hagalaz: { sound:"[h]", meaning:"Град · Встряска", history:"Летний град бьёт посевы, но тая, напоит землю водой.", poem:"Норвежская поэма: «Град — самое холодное из зёрен».", work:"Резкая смена условий, вскрытие слабых мест.", rel:"Правда, после которой нельзя притворяться.", action:"Не спасайте треснувшее; пересоберите план на прочной базе.", shadow:"Симметричная руна · Тень: паника и попытка склеить разбитое." },
+  nauthiz: { sound:"[n]", meaning:"Нужда · Огниво", history:"Огонь, добытый трением в нужде — дисциплина собирает волю.", poem:"Норвежская поэма: «Нужда даёт тяжкую долю; нагому холодно».", work:"Дефицит бюджета/времени, отсечение лишнего.", rel:"Проверка на прочность, усталость от обязательств.", action:"Сократите лишние траты и сфокусируйтесь на главном.", shadow:"Перевёрнутая / тень: позиция жертвы и жалобы." },
+  isa: { sound:"[i]", meaning:"Лёд · Пауза", history:"Северная зима сковывала реки, но сохраняла семена под снегом.", poem:"Исландская поэма: «Лёд — кора рек и кровля волн».", work:"Пауза в сделках, время проверять тылы.", rel:"Дистанция, необходимость остыть.", action:"Остановитесь. Не давите на закрытую дверь.", shadow:"Симметричная руна · Тень: застревание в бездействии." },
+  jera: { sound:"[j]", meaning:"Год · Урожай", history:"Полный год от посева до жатвы — всё созревает в свой срок.", poem:"Англосаксонская поэма: «Урожай — надежда людей».", work:"Долгосрочные проекты наконец дают прибыль.", rel:"Стабильность и зрелое доверие.", action:"Продолжайте системную работу и собирайте плоды.", shadow:"Симметричная руна · Тень: нетерпение и спешка." },
+  eihwaz: { sound:"[æ/ei]", meaning:"Тис · Стержень", history:"Долговечный тис: из него делали боевые луки — гнётся, но не ломается.", poem:"Англосаксонская поэма: «Тис твёрд в земле — страж огня».", work:"Долгая сложная задача, где побеждает выдержка.", rel:"Глубокая связь сквозь кризис.", action:"Держите стержень и смотрите на дистанцию в полгода.", shadow:"Симметричная руна · Тень: глухая оборона и подозрительность." },
+  perthro: { sound:"[p]", meaning:"Кубок жребия · Тайное", history:"Стакан для игры в кости — правила действуют, но исход скрыт.", poem:"Англосаксонская поэма: «Перт — веселье среди отважных в зале».", work:"Неожиданный шанс, скрытые условия договора.", rel:"Тайна или внезапное событие.", action:"Проверьте мелкий шрифт и скрытые переменные.", shadow:"Перевёрнутая / тень: азарт вслепую и самообман." },
+  algiz: { sound:"[z]", meaning:"Осока · Защита", history:"Острая болотная осока и рога лося — чуткий страж.", poem:"Англосаксонская поэма: «Осока больно ранит всякого, кто схватит её».", work:"Финансовая и юридическая безопасность.", rel:"Защита личных границ.", action:"Доверяйте первому чувству тревоги.", shadow:"Перевёрнутая / тень: беспечность, открытый фланг." },
+  sowilo: { sound:"[s]", meaning:"Солнце · Ясность", history:"На Севере солнце возвращало навигацию и жизнь после зимы.", poem:"Норвежская поэма: «Солнце — свет земель».", work:"Ясность цели, прилив сил, публичный успех.", rel:"Тепло и открытость.", action:"Выходите из тени и действуйте уверенно.", shadow:"Симметричная руна · Тень: перегрев и выгорание." },
+  tiwaz: { sound:"[t]", meaning:"Копьё Тюра · Долг", history:"Прагерманское имя бога закона (в Скандинавии — Тюр, в Англии — Tir, «слава»).", poem:"Англосаксонская поэма (Tir): «Путеводная звезда не подводит в ночи».", work:"Лидерство, принципиальность, дисциплина.", rel:"Ответственность и верность слову.", action:"Выберите одну главную цель и доведите до конца.", shadow:"Перевёрнутая / тень: распыление и борьба ради эго." },
+  berkana: { sound:"[b]", meaning:"Берёза · Рост", history:"Берёза первой вырастает на пустошах после зимы.", poem:"Норвежская поэма: «Берёза — самая зелёная из ветвей».", work:"Органический рост бизнеса, забота о клиентах.", rel:"Уют, семья, исцеление обид.", action:"Дайте проекту время и бережный уход.", shadow:"Перевёрнутая / тень: усталость и гиперопека." },
+  ehwaz: { sound:"[e]", meaning:"Конь · Пара", history:"Конь и всадник работают как одно целое только в доверии.", poem:"Англосаксонская поэма: «Конь — радость воинов в пути».", work:"Командная работа, переезд, сильный тандем.", rel:"Слаженность в быту и целях.", action:"Объединитесь с тем, кто дополняет ваши навыки.", shadow:"Перевёрнутая / тень: рассинхрон в команде." },
+  mannaz: { sound:"[m]", meaning:"Человек · Разум", history:"В одиночку северянин зиму не переживал — круг своих был щитом.", poem:"Исландская поэма: «Человек — радость человека и украшение земли».", work:"Нетворкинг, репутация, трезвый взгляд со стороны.", rel:"Зрелый диалог без детских обид.", action:"Попросите честной обратной связи у тех, кому доверяете.", shadow:"Перевёрнутая / тень: изоляция и зацикленность на эго." },
+  laguz: { sound:"[l]", meaning:"Вода · Поток", history:"Вода не бьётся о скалу — она обтекает её и находит путь.", poem:"Исландская поэма: «Вода — бурлящий поток и земля рыбы».", work:"Творчество, гибкое обхождение бюрократии.", rel:"Эмпатия, доверие без жёстких схем.", action:"Смените лобовую атаку на более гибкий подход.", shadow:"Перевёрнутая / тень: тревожность и уход в мечты." },
+  ingwaz: { sound:"[ŋ]", meaning:"Семя · Завершение", history:"Семя, набравшее силу за зиму, либо завершённый цикл дела.", poem:"Англосаксонская поэма: «Инг впервые явился среди восточных данов».", work:"Финальная точка этапа, подготовка к масштабу.", rel:"Переход на новый уровень после закрытия старого.", action:"Доведите начатое до точки, прежде чем брать новое.", shadow:"Симметричная руна · Тень: бросать дела за 5% до финиша." },
+  dagaz: { sound:"[d]", meaning:"День · Рассвет", history:"Граница между долгой северной ночью и рассветом.", poem:"Англосаксонская поэма: «День — свет, радость и надежда».", work:"Качественный скачок, ясность после тумана.", rel:"Обновление и выход из тупика.", action:"Сделайте смелый шаг в новое — момент перехода наступил.", shadow:"Симметричная руна · Тень: страх перемен." },
+  othala: { sound:"[o]", meaning:"Надел · Дом и база", history:"Земля предков, которую не продавали на сторону — символ фундамента.", poem:"Англосаксонская поэма: «Надел дорог всякому, кто живёт в доме в покое».", work:"Недвижимость, семейное дело, проверенные стандарты.", rel:"Крепкий дом и общие ценности.", action:"Укрепляйте свою базу (дом, капитал, репутацию).", shadow:"Перевёрнутая / тень: цепляние за старые правила." }
+};
+
+const RUNES_EN_META = {
+  fehu: { sound:"[f]", rev:true, work:"Cashflow, new contracts, return on effort.", rel:"Generosity and balanced attention.", act:"Put resources into motion." },
+  uruz: { sound:"[u]", rev:true, work:"Bold launch, high stamina, breaking stagnation.", rel:"Strong attraction and direct honesty.", act:"Take the hardest first step; guard your sleep." },
+  thurisaz: { sound:"[θ]", rev:true, work:"Firm negotiations, cutting dead weight.", rel:"Testing boundaries; don't react in anger.", act:"Pause, cool down, then make one decisive move." },
+  ansuz: { sound:"[a]", rev:true, work:"Clear pitch, learning, wise counsel.", rel:"Honest talk clearing old fog.", act:"Speak plainly and put agreements in writing." },
+  raidho: { sound:"[r]", rev:true, work:"Logistics, travel, steady weekly schedule.", rel:"Shared journey and aligned pace.", act:"Break the big goal into daily steps." },
+  kenaz: { sound:"[k]", rev:true, work:"Technical clarity, craft, creative insight.", rel:"Warm curiosity and clear intent.", act:"Inspect details you previously guessed at." },
+  gebo: { sound:"[g]", rev:false, work:"50/50 partnership, fair pay.", rel:"Equal love without savior/victim roles.", act:"Aim for win-win; don't overgive out of politeness." },
+  wunjo: { sound:"[w]", rev:true, work:"Project completion, team harmony.", rel:"Ease, trust, shared joy.", act:"Celebrate real progress without downplaying it." },
+  hagalaz: { sound:"[h]", rev:false, work:"Sudden market shift exposing weak spots.", rel:"Hard truth ending false pretense.", act:"Let fragile structures fall; rebuild on solid rock." },
+  nauthiz: { sound:"[n]", rev:true, work:"Tight budget/time; cutting non-essentials.", rel:"Patience tested under pressure.", act:"Trim waste and focus on one vital task." },
+  isa: { sound:"[i]", rev:false, work:"Freeze deals, audit systems, wait.", rel:"Space to cool down before deciding.", act:"Stop forcing closed doors; use stillness to plan." },
+  jera: { sound:"[j]", rev:false, work:"Long-term work finally paying off.", rel:"Steady growth and mature trust.", act:"Keep steady rhythm and harvest what's ripe." },
+  eihwaz: { sound:"[æ/ei]", rev:false, work:"Long game where endurance wins.", rel:"Deep bond surviving turbulence.", act:"Hold your core and think 6–12 months ahead." },
+  perthro: { sound:"[p]", rev:true, work:"Hidden contract terms, calculated risk.", rel:"Mystery or unexpected turn.", act:"Accept uncertainty calmly, verify fine print." },
+  algiz: { sound:"[z]", rev:true, work:"Legal/financial safety, vetting partners.", rel:"Protecting personal boundaries.", act:"Trust your first warning signal." },
+  sowilo: { sound:"[s]", rev:false, work:"Clear vision, vitality, public win.", rel:"Warmth and openness.", act:"Step forward and act with confidence." },
+  tiwaz: { sound:"[t]", rev:true, work:"Leadership, integrity, disciplined win.", rel:"Accountability and keeping your word.", act:"Pick one top priority and finish it." },
+  berkana: { sound:"[b]", rev:true, work:"Organic growth, nurturing clients/team.", rel:"Home warmth, healing old friction.", act:"Give steady care instead of harsh pressure." },
+  ehwaz: { sound:"[e]", rev:true, work:"Teamwork, relocation, fast tandem progress.", rel:"Aligned daily rhythm.", act:"Partner with someone whose skills complement yours." },
+  mannaz: { sound:"[m]", rev:true, work:"Networking, reputation, objective feedback.", rel:"Mature adult dialogue.", act:"Ask trusted peers for honest feedback." },
+  laguz: { sound:"[l]", rev:true, work:"Creativity, intuition, flowing past red tape.", rel:"Deep empathy and flexibility.", act:"Drop brute force; try a softer approach." },
+  ingwaz: { sound:"[ŋ]", rev:false, work:"Clean project closure before scaling.", rel:"Transition to a new stage.", act:"Finish the last 5% before starting something new." },
+  dagaz: { sound:"[d]", rev:false, work:"Breakthrough, clarity after fog.", rel:"Fresh start out of stalemate.", act:"Step boldly into the new phase." },
+  othala: { sound:"[o]", rev:true, work:"Real estate, family equity, lasting standards.", rel:"Strong home and shared values.", act:"Strengthen your long-term foundation." }
+};
+
+function renderBookPage(lang) {
+  const dict = (window.BOOK_I18N && window.BOOK_I18N[lang]) || window.BOOK_I18N.en;
+  document.title = dict.page_title;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-bk]").forEach(el => {
+    const k = el.getAttribute("data-bk");
+    if (dict[k] !== undefined) el.textContent = dict[k];
+  });
+  document.querySelectorAll("[data-bk-html]").forEach(el => {
+    const k = el.getAttribute("data-bk-html");
+    if (dict[k] !== undefined) el.innerHTML = dict[k];
+  });
+  const kylverSvg = document.getElementById("kylverSvgText");
+  if (kylverSvg) kylverSvg.textContent = dict.kylver_svg_label;
+
+  const fillList = (id, arr) => {
+    const el = document.getElementById(id);
+    if (!el || !arr) return;
+    el.innerHTML = arr.map(item => `<li>${item}</li>`).join("");
+  };
+  fillList("factsList", dict.facts_list);
+  fillList("eddaSteps", dict.edda_steps);
+  fillList("boundsList", dict.bounds_list);
+
+  const faqEl = document.getElementById("faqList");
+  if (faqEl && dict.faq_list) {
+    faqEl.innerHTML = dict.faq_list.map(([q, a]) => `<div class="faq-item"><strong>${q}</strong><p>${a}</p></div>`).join("");
+  }
+  const glossEl = document.getElementById("glossaryGrid");
+  if (glossEl && dict.gloss_cards) {
+    glossEl.innerHTML = dict.gloss_cards.map(([t, d]) => `<div class="info-card"><strong>${t}</strong>${d}</div>`).join("");
+  }
+
+  // Render 24 runes in active language
+  const jumpGrid = document.getElementById("runeJumpGrid");
+  const cheatBody = document.querySelector("#cheatTable tbody");
+  [1, 2, 3].forEach(a => { const el = document.getElementById(`aett${a}-list`); if (el) el.innerHTML = ""; });
+  if (jumpGrid) jumpGrid.innerHTML = "";
+  if (cheatBody) cheatBody.innerHTML = "";
+
+  const _names = typeof RUNE_NAMES !== "undefined" ? RUNE_NAMES : (window.RUNE_NAMES || {});
+  const _descs = typeof RUNE_DESC !== "undefined" ? RUNE_DESC : (window.RUNE_DESC || {});
+  const _runes = typeof RUNES !== "undefined" ? RUNES : (window.RUNES || []);
+  const rNames = _names[lang] || _names.en || {};
+  const rDescs = _descs[lang] || _descs.en || {};
+
+  _runes.forEach((r, idx) => {
+    const aett = idx < 8 ? 1 : (idx < 16 ? 2 : 3);
+    const meta = RUNES_EN_META[r.id];
+    const ru = RUNES_RU[r.id];
+    const displayName = rNames[r.id] || r.id;
+    const desc = rDescs[r.id] || "";
+
+    if (jumpGrid) {
+      const pill = document.createElement("a");
+      pill.className = "rune-jump-pill";
+      pill.href = `#rune-${r.id}`;
+      pill.textContent = `${r.sym} ${displayName}`;
+      jumpGrid.appendChild(pill);
+    }
+
+    const coreText = lang === "ru" ? ru.meaning : desc.split(",")[0];
+    const actText = lang === "ru" ? ru.action : meta.act;
+
+    if (cheatBody) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><strong style="color:var(--gold2);font-size:1.1rem;">${r.sym}</strong></td><td><a href="#rune-${r.id}">${displayName}</a></td><td><code>${meta.sound}</code></td><td>${coreText}</td><td>${actText}</td>`;
+      cheatBody.appendChild(tr);
+    }
+
+    const target = document.getElementById(`aett${aett}-list`);
+    if (!target) return;
+
+    const hist = lang === "ru" ? ru.history : desc;
+    const poem = lang === "ru" ? `<p class="rune-poem">${ru.poem}</p>` : "";
+    const work = lang === "ru" ? ru.work : meta.work;
+    const rel = lang === "ru" ? ru.rel : meta.rel;
+    const shadow = lang === "ru" ? ru.shadow : (meta.rev ? "Reversed / shadow: friction, delay, or blocked energy in this area." : "Symmetric rune (irreversible) · Shadow: excess or stagnation.");
+
+    const el = document.createElement("article");
+    el.className = "rune-entry";
+    el.id = `rune-${r.id}`;
+    el.innerHTML = `
+      <div class="rune-art">
+        <img class="rune-card-img" src="assets/cards/${r.id}.jpg" alt="${displayName}">
+        <span class="rune-num">${dict.lbl_rune} ${idx + 1}</span>
+      </div>
+      <div>
+        <div class="rune-head">
+          <h4>${displayName} (${r.sym})</h4>
+          <span class="rune-sound">${meta.sound}</span>
+          <span class="rune-meaning-tag">— ${coreText}</span>
+        </div>
+        <p><strong>${dict.lbl_hist}</strong> ${hist}</p>
+        ${poem}
+        <div class="rune-spheres">
+          <div class="sphere-box"><b>${dict.lbl_work}</b>${work}</div>
+          <div class="sphere-box"><b>${dict.lbl_rel}</b>${rel}</div>
+        </div>
+        <div class="rune-action"><strong>${dict.lbl_act}</strong> ${actText}</div>
+        <div class="rune-shadow">${shadow}</div>
+      </div>
+    `;
+    target.appendChild(el);
+  });
+}
+
+// Sync language switcher with app.js & URL ?lang=
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const lang = btn.getAttribute("data-lang");
+    renderBookPage(lang);
+  });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const urlLang = new URLSearchParams(window.location.search).get("lang");
+  const active = (urlLang && window.BOOK_I18N[urlLang]) ? urlLang : (typeof currentLang !== "undefined" ? currentLang : (localStorage.getItem("ro-lang") || "en"));
+  const finalLang = window.BOOK_I18N[active] ? active : "en";
+  if (typeof applyLang === "function") applyLang(finalLang);
+  renderBookPage(finalLang);
+});
+
+const bar = document.getElementById("readProgress");
+window.addEventListener("scroll", () => {
+  if (!bar) return;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : "0%";
+}, { passive: true });
+</script>
+</body>
+</html>

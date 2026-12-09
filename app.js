@@ -678,8 +678,15 @@ const RUNE_DESC = {
 
 /* ---------------- i18n engine ---------------- */
 const LS_KEY = "ro-lang";
-let currentLang = localStorage.getItem(LS_KEY) || "ru";
-if (!I18N[currentLang]) currentLang = "ru";
+window.RUNES = RUNES;
+window.RUNE_NAMES = RUNE_NAMES;
+window.RUNE_DESC = RUNE_DESC;
+const URL_LANG = new URLSearchParams(window.location.search).get("lang");
+let currentLang = (URL_LANG && I18N[URL_LANG]) ? URL_LANG : (localStorage.getItem(LS_KEY) || "en");
+if (!I18N[currentLang]) currentLang = "en";
+if (URL_LANG && I18N[URL_LANG]) {
+  try { localStorage.setItem(LS_KEY, URL_LANG); } catch (_) {}
+}
 
 function runeName(id, lang) {
   const table = RUNE_NAMES[lang] || RUNE_NAMES.en;
@@ -699,7 +706,16 @@ function applyLang(lang) {
   document.querySelectorAll(".lang-btn").forEach(btn => {
     btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
   });
+  const langCur = document.getElementById("langCurrent");
+  if (langCur) langCur.textContent = lang.toUpperCase();
+  document.querySelectorAll('a[href^="book.html"], a[href^="index.html"]').forEach(a => {
+    const raw = a.getAttribute("href");
+    const [base, hash] = raw.split("#");
+    const cleanBase = base.split("?")[0];
+    a.setAttribute("href", `${cleanBase}?lang=${lang}${hash ? "#" + hash : ""}`);
+  });
   renderBook();
+  if (typeof updateOracleCardLang === "function") updateOracleCardLang();
 }
 
 /* ---------------- книга рун ---------------- */
@@ -736,9 +752,9 @@ function renderBook() {
       });
       fig.addEventListener("touchstart", () => {}, { passive: true });
     } else {
-      fig.addEventListener("mouseenter", () => showRuneTip(fig, r.sym, name, desc));
+      fig.addEventListener("mouseenter", () => showRuneTip(fig, r.sym, name, desc, r.id));
       fig.addEventListener("mouseleave", hideRuneTip);
-      fig.addEventListener("focus", () => showRuneTip(fig, r.sym, name, desc));
+      fig.addEventListener("focus", () => showRuneTip(fig, r.sym, name, desc, r.id));
       fig.addEventListener("blur", hideRuneTip);
     }
 
@@ -746,10 +762,43 @@ function renderBook() {
   });
 }
 
+const PLAIN_RUNE_SITE = {
+  fehu: { ru: "Деньги и ресурсы приходят через активный оборот, а не через накопление.", en: "Money and resources grow through active circulation, not hoarding." },
+  uruz: { ru: "Есть запас сил для смелого рывка — берись за самую трудную задачу.", en: "Strong stamina for a bold push — tackle the hardest task." },
+  thurisaz: { ru: "Обозначь чёткие границы и прими одно твёрдое решение после паузы.", en: "Set firm boundaries and make one clear decision after pausing." },
+  ansuz: { ru: "Ключ к делу — прямой разговор, обучение или вовремя услышанный совет.", en: "Success comes through honest dialogue, learning, or wise advice." },
+  raidho: { ru: "Составь график и двигайся по плану шаг за шагом; удачны поездки.", en: "Stick to a clear schedule and step-by-step plan; good for travel." },
+  kenaz: { ru: "Придёт ясность в деталях и рабочая идея для технической или творческой задачи.", en: "Clarity in details and insight will unlock the problem." },
+  gebo: { ru: "Честное партнёрство 50/50, справедливая сделка и взаимная поддержка.", en: "Fair 50/50 partnership, balanced deal, or mutual support." },
+  wunjo: { ru: "Заслуженный результат, согласие в команде или семье — можно выдохнуть.", en: "Earned satisfaction, harmony, and team alignment." },
+  hagalaz: { ru: "Резкая встряска сломает то, что и так держалось на честном слове.", en: "Sudden disruption clears fragile things so you can rebuild solidly." },
+  nauthiz: { ru: "Жёсткие рамки по деньгам или времени: убери лишнее и делай главное.", en: "Tight limits require discipline: cut extras and focus on essentials." },
+  isa: { ru: "Осознанная пауза: сейчас нельзя давить силой, время наблюдать и ждать.", en: "Deliberate pause: stop forcing outcomes and wait for clarity." },
+  jera: { ru: "Закономерный итог прошлых месяцев: урожай созрел, продолжай системно.", en: "Earned harvest from past months of steady work." },
+  eihwaz: { ru: "Долгая дистанция, где побеждает выдержка и гибкость, а не скорость.", en: "Long-term endurance wins over speed — stay steady." },
+  perthro: { ru: "Есть скрытый фактор или элемент случайности — проверь мелкий шрифт.", en: "A hidden variable is in play — check the fine print." },
+  algiz: { ru: "Ситуация защищена, но слушай интуицию и проверяй безопасность сделок.", en: "You are protected, but trust your gut and verify safety." },
+  sowilo: { ru: "Полная ясность, прилив сил и уверенный успех в делах.", en: "Full clarity, vitality, and clear victory." },
+  tiwaz: { ru: "Выбери одну главную цель, держи слово и действуй принципиально.", en: "Pick one top priority, keep your word, and lead with integrity." },
+  berkana: { ru: "Спокойный, бережный рост проекта или отношений без давления.", en: "Gentle, organic growth — nurture the process without pressure." },
+  ehwaz: { ru: "Быстрый прогресс в паре с надёжным партнёром или командой.", en: "Smooth progress through teamwork, partnership, or relocation." },
+  mannaz: { ru: "Посмотри на задачу глазами других людей и попроси совета у опытных.", en: "Seek honest feedback and collaborate with others." },
+  laguz: { ru: "Обойди препятствие гибко вместо лобовой атаки; доверяй чутью.", en: "Adapt and flow around obstacles instead of forcing them." },
+  ingwaz: { ru: "Заверши старый этап до конца, чтобы открыть дорогу новому масштабу.", en: "Finish the current chapter cleanly before starting the next." },
+  dagaz: { ru: "Момент качественного скачка и обновления — смело выходи из старого.", en: "Turning point and breakthrough — step into the new phase." },
+  othala: { ru: "Укрепляй базу: дом, капитал, репутацию и проверенные стандарты.", en: "Strengthen your foundation: home, equity, and proven standards." }
+};
+
 function showRuneTip(anchor, sym, name, desc, id) {
   const tip = document.getElementById("runeTip");
   if (!tip || !desc) return;
-  tip.innerHTML = '<span class="tip-name"><span class="tip-sym">' + sym + '</span>' + name + '</span>' + desc;
+  const dict = EXTRA_I18N[currentLang] || EXTRA_I18N.en;
+  const isSym = id && SYMMETRIC_RUNES.has(id);
+  const symTag = isSym ? ' <small style="opacity:.75;font-weight:500;">(' + dict.pos_sym + ')</small>' : '';
+  const plainObj = id && PLAIN_RUNE_SITE[id];
+  const plainTxt = plainObj ? (currentLang === "ru" ? plainObj.ru : plainObj.en) : "";
+  const plainHtml = plainTxt ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,176,102,.2);font-size:.82em;color:#ffb066;">' + plainTxt + '</div>' : '';
+  tip.innerHTML = '<span class="tip-name"><span class="tip-sym">' + sym + '</span>' + name + symTag + '</span>' + desc + plainHtml;
   if (id) tip.dataset.for = id;
   tip.classList.add("show");
   const r = anchor.getBoundingClientRect();
@@ -773,13 +822,214 @@ document.addEventListener("scroll", () => {
 }, { passive: true });
 
 /* ---------------- события ---------------- */
+const langDropdown = document.getElementById("langDropdown");
+const langTrigger = document.getElementById("langTrigger");
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.getElementById("navLinks");
+
+if (langTrigger && langDropdown) {
+  langTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = langDropdown.classList.toggle("open");
+    langTrigger.setAttribute("aria-expanded", String(isOpen));
+  });
+  document.addEventListener("click", (e) => {
+    if (!langDropdown.contains(e.target)) {
+      langDropdown.classList.remove("open");
+      langTrigger.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+if (navToggle && navLinks) {
+  navToggle.addEventListener("click", () => {
+    const isOpen = navLinks.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+  navLinks.querySelectorAll("a").forEach(a => {
+    a.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
 document.querySelectorAll(".lang-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const lang = btn.getAttribute("data-lang");
     applyLang(lang);
     localStorage.setItem(LS_KEY, lang);
+    if (langDropdown) {
+      langDropdown.classList.remove("open");
+      if (langTrigger) langTrigger.setAttribute("aria-expanded", "false");
+    }
   });
 });
+
+/* ---------------- интерактивный пробник руны дня ---------------- */
+const SYMMETRIC_RUNES = new Set(["gebo", "hagalaz", "isa", "sowilo", "ingwaz", "dagaz", "eihwaz", "jera"]);
+const EXTRA_I18N = {
+  ru: {
+    nav_try: "Руна дня", nav_book: "Книга рун", hero_cta_try: "Попробовать руну",
+    demo_eyebrow: "ДЕМО-ПРОБНИК (1 ПОПЫТКА)", demo_h2: "Посмотри, как работает Оракул",
+    demo_p: "Это лишь короткий пример оформления карт (доступен 1 раз на сайте). Настоящий ежедневный Совет Руны с глубоким толкованием, учётом стихий и полноценные расклады — только в Telegram-боте.",
+    demo_btn: "Вытянуть пробную руну (1 раз)", demo_btn_used: "Пробная руна уже вытянута",
+    demo_bot: "Настоящий расклад в Telegram", demo_tap: "Нажми, чтобы открыть пример",
+    pos_up: "Прямая", pos_rev: "Перевёрнутая", pos_sym: "Симметричная",
+    sp_sub: "Глубокие расклады открываются за Telegram Stars — встроенную валюту Telegram. Нажми на любой расклад, чтобы открыть его сразу в боте.",
+    sp_open: "Открыть в Telegram →", ref_btn: "Получить ссылку в боте", bk_read: "Читать полную книгу рун →"
+  },
+  en: {
+    nav_try: "Daily Rune", nav_book: "Rune Book", hero_cta_try: "Try a Rune",
+    demo_eyebrow: "DEMO PREVIEW (1 TRY)", demo_h2: "See How the Oracle Works",
+    demo_p: "This is just a 1-time visual preview of the cards on the website. Your real daily Rune Advice with deep interpretation and full spreads live in the Telegram bot.",
+    demo_btn: "Draw Preview Rune (1 try)", demo_btn_used: "Preview Rune Already Drawn",
+    demo_bot: "Full Reading in Telegram", demo_tap: "Tap to reveal preview",
+    pos_up: "Upright", pos_rev: "Reversed", pos_sym: "Symmetric",
+    sp_sub: "Deep spreads unlock with Telegram Stars — built right into Telegram. Tap any spread to open it directly in the bot.",
+    sp_open: "Open in Telegram →", ref_btn: "Get Referral Link in Bot", bk_read: "Read the Full Rune Book →"
+  },
+  es: {
+    nav_try: "Runa del día", nav_book: "Libro de Runas", hero_cta_try: "Probar una runa",
+    demo_eyebrow: "VISTA PREVIA (1 INTENTO)", demo_h2: "Mira cómo funciona el Oráculo",
+    demo_p: "Esto es solo un ejemplo visual disponible 1 vez en la web. El Consejo Diario real con interpretación profunda y las tiradas completas están en el bot de Telegram.",
+    demo_btn: "Sacar runa de prueba (1 vez)", demo_btn_used: "Prueba ya utilizada",
+    demo_bot: "Tirada completa en Telegram", demo_tap: "Toca para ver el ejemplo",
+    pos_up: "Derecha", pos_rev: "Invertida", pos_sym: "Simétrica",
+    sp_sub: "Las tiradas profundas se desbloquean con Telegram Stars. Toca cualquier tirada para abrirla directamente en el bot.",
+    sp_open: "Abrir en Telegram →", ref_btn: "Obtener enlace en el bot", bk_read: "Leer el libro completo →"
+  },
+  de: {
+    nav_try: "Tagesrune", nav_book: "Runenbuch", hero_cta_try: "Rune testen",
+    demo_eyebrow: "DEMO-VORSCHAU (1 VERSUCH)", demo_h2: "Sieh, wie das Orakel funktioniert",
+    demo_p: "Dies ist nur ein einmaliges visuelles Beispiel auf der Website. Der echte tägliche Runenrat mit tiefer Deutung und vollständige Legungen sind nur im Telegram-Bot verfügbar.",
+    demo_btn: "Test-Rune ziehen (1×)", demo_btn_used: "Testversuch bereits genutzt",
+    demo_bot: "Vollständige Legung in Telegram", demo_tap: "Tippen für Vorschau",
+    pos_up: "Aufrecht", pos_rev: "Umgekehrt", pos_sym: "Symmetrisch",
+    sp_sub: "Tiefe Legungen werden mit Telegram Stars freigeschaltet. Tippe auf eine Legung, um sie direkt im Bot zu öffnen.",
+    sp_open: "In Telegram öffnen →", ref_btn: "Empfehlungslink im Bot holen", bk_read: "Vollständiges Runenbuch lesen →"
+  },
+  sv: {
+    nav_try: "Dagens runa", nav_book: "Runbok", hero_cta_try: "Prova en runa",
+    demo_eyebrow: "DEMOFÖRHANDSVISNING (1 FÖRSÖK)", demo_h2: "Se hur Oraklet fungerar",
+    demo_p: "Detta är endast ett visuellt smakprov (1 gång på webbplatsen). Ditt riktiga dagliga runråd med djup tolkning och fullständiga läggningar finns i Telegram-boten.",
+    demo_btn: "Dra testruna (1 gång)", demo_btn_used: "Testförsöket är använt",
+    demo_bot: "Fullständig läggning i Telegram", demo_tap: "Tryck för förhandsvisning",
+    pos_up: "Rättvänd", pos_rev: "Omvänd", pos_sym: "Symmetrisk",
+    sp_sub: "Djupa läggningar låses upp med Telegram Stars. Tryck på valfri läggning för att öppna den direkt i boten.",
+    sp_open: "Öppna i Telegram →", ref_btn: "Hämta inbjudningslänk i boten", bk_read: "Läs hela runboken →"
+  },
+  pt: {
+    nav_try: "Runa do dia", nav_book: "Livro das Runas", hero_cta_try: "Testar uma runa",
+    demo_eyebrow: "PRÉVIA DEMO (1 TENTATIVA)", demo_h2: "Veja como o Oráculo funciona",
+    demo_p: "Este é apenas um exemplo visual único no site. O Conselho Diário real com interpretação profunda e as tiragens completas estão no bot do Telegram.",
+    demo_btn: "Tirar runa de teste (1×)", demo_btn_used: "Prévia já utilizada",
+    demo_bot: "Tiragem completa no Telegram", demo_tap: "Toque para ver o exemplo",
+    pos_up: "Normal", pos_rev: "Invertida", pos_sym: "Simétrica",
+    sp_sub: "Tiragens profundas são desbloqueadas com Telegram Stars. Toque em qualquer tiragem para abrir diretamente no bot.",
+    sp_open: "Abrir no Telegram →", ref_btn: "Pegar link no bot", bk_read: "Ler o livro completo →"
+  },
+  ja: {
+    nav_try: "今日のルーン", nav_book: "ルーンの書", hero_cta_try: "ルーンを試す",
+    demo_eyebrow: "デモ体験（1回限り）", demo_h2: "オラクルの仕組みを体験",
+    demo_p: "こちらはサイト上で1回だけ試せるカード演出のサンプルです。本格的な「今日のルーン」と深い解釈・スプレッドはTelegramボットでご利用いただけます。",
+    demo_btn: "お試しルーンを引く（1回）", demo_btn_used: "お試し回数は使用済みです",
+    demo_bot: "Telegramで本格鑑定を受ける", demo_tap: "タップしてサンプルを見る",
+    pos_up: "正位置", pos_rev: "逆位置", pos_sym: "対称",
+    sp_sub: "深いスプレッドはTelegram Starsで解放できます。各スプレッドをタップするとボットで直接開きます。",
+    sp_open: "Telegramで開く →", ref_btn: "ボットで紹介リンクを取得", bk_read: "完全版ルーンの書を読む →"
+  },
+  zh: {
+    nav_try: "每日卢恩", nav_book: "卢恩之书", hero_cta_try: "体验抽牌",
+    demo_eyebrow: "演示体验（限1次）", demo_h2: "体验神谕卡牌效果",
+    demo_p: "这仅是网页上的单次卡牌效果演示。真正的每日卢恩指引、深度解析与完整牌阵均在 Telegram 机器人中进行。",
+    demo_btn: "试抽一张（限1次）", demo_btn_used: "演示次数已用完",
+    demo_bot: "前往 Telegram 获取完整占卜", demo_tap: "点击查看演示",
+    pos_up: "正位", pos_rev: "逆位", pos_sym: "对称",
+    sp_sub: "深度牌阵可通过 Telegram Stars 解锁。点击任意牌阵即可直接在机器人中打开。",
+    sp_open: "在 Telegram 打开 →", ref_btn: "在机器人获取邀请链接", bk_read: "阅读完整卢恩之书 →"
+  }
+};
+const DEMO_LS_KEY = "runic_oracle_demo_v1";
+const TODAY_STR = new Date().toISOString().slice(0, 10);
+let drawnRune = RUNES[0];
+let drawnReversed = false;
+let demoUsed = false;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(DEMO_LS_KEY) || "null");
+  if (saved && saved.id && saved.date === TODAY_STR) {
+    const found = RUNES.find(r => r.id === saved.id);
+    if (found) {
+      drawnRune = found;
+      drawnReversed = Boolean(saved.rev);
+      demoUsed = true;
+    }
+  }
+} catch (_) {}
+
+function updateOracleCardLang() {
+  const dict = EXTRA_I18N[currentLang] || EXTRA_I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+  const btnEl = document.getElementById("drawRuneBtn");
+  const btnTextEl = btnEl ? btnEl.querySelector("[data-i18n]") : null;
+  if (btnEl && demoUsed) {
+    btnEl.disabled = true;
+    if (btnTextEl) btnTextEl.textContent = dict.demo_btn_used;
+  }
+  const symEl = document.getElementById("oracleSym");
+  const nameEl = document.getElementById("oracleName");
+  const descEl = document.getElementById("oracleDesc");
+  const posEl = document.getElementById("oraclePos");
+  const imgEl = document.getElementById("oracleCardImg");
+  const imgWrap = document.getElementById("oracleImgWrap");
+  if (!symEl || !drawnRune) return;
+  symEl.textContent = drawnRune.sym;
+  nameEl.textContent = runeName(drawnRune.id, currentLang);
+  const poetic = (RUNE_DESC[currentLang] || RUNE_DESC.en)[drawnRune.id] || RUNE_DESC.en[drawnRune.id];
+  const pObj = PLAIN_RUNE_SITE[drawnRune.id];
+  const pTxt = pObj ? (currentLang === "ru" ? pObj.ru : pObj.en) : "";
+  descEl.innerHTML = pTxt ? `${poetic}<br><span style="display:inline-block;margin-top:6px;color:#ffb066;font-size:.82rem;">${pTxt}</span>` : poetic;
+  if (imgEl) {
+    imgEl.src = "assets/cards/" + drawnRune.id + ".jpg";
+    imgEl.alt = runeName(drawnRune.id, "en");
+  }
+  if (imgWrap) imgWrap.classList.toggle("reversed", drawnReversed);
+  if (posEl) {
+    const isSym = SYMMETRIC_RUNES.has(drawnRune.id);
+    posEl.textContent = isSym ? dict.pos_sym : (drawnReversed ? dict.pos_rev : dict.pos_up);
+    posEl.classList.toggle("is-rev", !isSym && drawnReversed);
+  }
+}
+
+function drawRandomRune() {
+  const card = document.getElementById("oracleCard");
+  if (!card || demoUsed) return;
+  drawnRune = RUNES[Math.floor(Math.random() * RUNES.length)];
+  drawnReversed = !SYMMETRIC_RUNES.has(drawnRune.id) && Math.random() < 0.28;
+  demoUsed = true;
+  try {
+    localStorage.setItem(DEMO_LS_KEY, JSON.stringify({ id: drawnRune.id, rev: drawnReversed, date: TODAY_STR }));
+  } catch (_) {}
+  updateOracleCardLang();
+  card.classList.add("flipped");
+}
+
+const drawBtn = document.getElementById("drawRuneBtn");
+const oracleCardEl = document.getElementById("oracleCard");
+if (demoUsed && oracleCardEl) {
+  oracleCardEl.classList.add("flipped");
+}
+if (drawBtn) drawBtn.addEventListener("click", drawRandomRune);
+if (oracleCardEl) {
+  oracleCardEl.addEventListener("click", drawRandomRune);
+  oracleCardEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drawRandomRune(); }
+  });
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
@@ -858,8 +1108,15 @@ document.addEventListener("DOMContentLoaded", () => {
   for (let i = 0; i < 16; i++) sparks.push(mkSpark());
 
   let last = performance.now();
+  let visible = true;
+  // Пауза анимации, когда канвас не в зоне видимости (экономия CPU)
+  try {
+    new IntersectionObserver((entries) => {
+      visible = entries[0] && entries[0].isIntersecting;
+    }).observe(cv);
+  } catch (e) {}
   function frame(t) {
-    if (reduce) return;
+    if (reduce || !visible) { requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     ctx.clearRect(0, 0, W, H);
 
@@ -897,7 +1154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  if (!reduce) requestAnimationFrame(frame);  // при reduced-motion цикл вообще не запускаем
 })();
 
 /* ============================================================
